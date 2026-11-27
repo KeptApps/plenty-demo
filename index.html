@@ -82,8 +82,12 @@
 <meta name="theme-color" content="#2c5d7c">
 <title>Plenty | 2027 Budget Planner</title>
 <style>
-:root{--bg:#f3f1ec;--card:#fffdf9;--ink:#1d2731;--muted:#69737c;--line:#e2ddd3;--accent:#2c5d7c;--accent2:#e9a23b;--soft:#e4eef4;--on:#fff;--danger:#b4533a;--good:#3f8f6b;--empty:#ebe6dc;--radius:16px}
-:root[data-theme=dark]{--bg:#121820;--card:#1b232c;--ink:#edf1f5;--muted:#9aa6b1;--line:#2c3742;--accent:#6aa9cf;--accent2:#f0b552;--soft:#1f3443;--on:#0e141a;--danger:#e07c63;--good:#6cc39a;--empty:#26313b}
+:root{--bg:#f3f1ec;--card:#fffdf9;--ink:#1d2731;--muted:#69737c;--line:#e2ddd3;--accent:#2c5d7c;--accent2:#e9a23b;--soft:#e4eef4;--on:#fff;--danger:#b4533a;--good:#3f8f6b;--empty:#ebe6dc;--radius:16px;
+--t1:#eaf6ef;--t1i:#cdebd9;--t2:#fdf1e4;--t2i:#f9dcbc;--t3:#fbeef3;--t3i:#f4d3e0;--t4:#ecf2fb;--t4i:#d3e2f6;
+--c-need:#2c5d7c;--c-want:#e08a3c;--c-save:#3f8f6b;--hero:linear-gradient(120deg,#2c5d7c 0%,#3a7d8c 60%,#4a9a8a 100%)}
+:root[data-theme=dark]{--bg:#121820;--card:#1b232c;--ink:#edf1f5;--muted:#9aa6b1;--line:#2c3742;--accent:#6aa9cf;--accent2:#f0b552;--soft:#1f3443;--on:#0e141a;--danger:#e07c63;--good:#6cc39a;--empty:#26313b;
+--t1:#1c2d26;--t1i:#24443a;--t2:#2d251c;--t2i:#4a3826;--t3:#2c1f26;--t3i:#4a2c3a;--t4:#1d2635;--t4i:#283a55;
+--c-need:#6aa9cf;--c-want:#f0a65e;--c-save:#6cc39a;--hero:linear-gradient(120deg,#1f4a66 0%,#24606b 100%)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -107,14 +111,20 @@ h2{font-size:17px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
-.hero{display:flex;gap:18px;align-items:center;background:var(--accent);color:var(--on);border-radius:20px;padding:20px 22px;margin-top:18px}
+.hero{display:flex;gap:18px;align-items:center;background:var(--hero);color:var(--on);border-radius:20px;padding:20px 22px;margin-top:18px}
 .hero .big{font-size:30px;font-weight:800;line-height:1.1}
 .ring{--p:0;width:82px;height:82px;border-radius:50%;background:conic-gradient(var(--accent2) calc(var(--p)*1%),rgba(255,255,255,.22) 0);display:grid;place-items:center;flex:none}
 .ring b{width:64px;height:64px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:16px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 60px;position:relative}
+.tile::before{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px}
+.tiles .tile:nth-child(1){background:var(--t1)}.tiles .tile:nth-child(1)::before{content:"💵";background:var(--t1i)}
+.tiles .tile:nth-child(2){background:var(--t2)}.tiles .tile:nth-child(2)::before{content:"🧾";background:var(--t2i)}
+.tiles .tile:nth-child(3){background:var(--t3)}.tiles .tile:nth-child(3)::before{content:"🐷";background:var(--t3i)}
+.tiles .tile:nth-child(4){background:var(--t4)}.tiles .tile:nth-child(4)::before{content:"🎯";background:var(--t4i)}
 .tile b{display:block;font-size:22px;letter-spacing:-.01em}
 .tile span{font-size:13px;color:var(--muted)}
+.bar i.need{background:var(--c-need)}.bar i.want{background:var(--c-want)}.bar i.save{background:var(--c-save)}
 .line{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
 .line:last-child{border-bottom:0}
 .line .name{flex:1;font-weight:600;min-width:0}
@@ -248,7 +258,7 @@ V.month=()=>{
   const other=sumTx(S.tx,ym,'out','');
   const catRows=GROUPS.map(([g,label])=>{const cs=S.cats.filter(c=>c.group===g);if(!cs.length)return '';
     return `<p class="small muted" style="margin:12px 0 0;font-weight:700">${label}</p>`+cs.map(c=>{const sp=sumTx(S.tx,ym,'out',c.id),b=c.budget||0,p=b?Math.min(100,Math.round(sp/b*100)):(sp?100:0),ov=sp>b;
-      return `<div class="line"><span class="em">${esc(c.emoji||'•')}</span><div class="name">${esc(c.name)}<div class="bar"><i class="${ov?'over':''}" style="width:${p}%"></i></div></div>
+      return `<div class="line"><span class="em">${esc(c.emoji||'•')}</span><div class="name">${esc(c.name)}<div class="bar"><i class="${ov?'over':g}" style="width:${p}%"></i></div></div>
       <div style="text-align:right"><div class="amt ${ov?'over':''}">${fmt(sp)}</div><div class="small muted">${ov?fmt(sp-b)+' over':fmt(b-sp)+' left'}</div></div></div>`;}).join('');}).join('')
     +(other?`<div class="line"><span class="em">•</span><div class="name">Other</div><div class="amt">${fmt(other)}</div></div>`:'');
   const dateVal=isCur?todayStr():ym+'-01';
@@ -348,7 +358,7 @@ V.year=()=>{
    <div class="card scroll"><h2>Month by month</h2><table><thead><tr><th>Month</th><th>Income</th><th>Spent</th><th>Saved</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td>${MONTHS[+r.ym.slice(5)-1]}</td>${r.future&&!r.inc&&!r.out?'<td class="muted">–</td><td class="muted">–</td><td class="muted">–</td>':`<td>${fmt(r.inc)}</td><td>${fmt(r.out)}</td><td class="${r.inc-r.out<0?'over':'in'}">${fmt(r.inc-r.out)}</td>`}</tr>`).join('')}
     </tbody><tfoot><tr><td>Total</td><td>${fmt(ti)}</td><td>${fmt(to)}</td><td>${fmt(kept)}</td></tr></tfoot></table></div>
-   <div class="card"><h2>Where it went</h2>${catTotals.length?catTotals.map(o=>`<div class="line"><span class="em">${esc(o.c.emoji||'•')}</span><div class="name">${esc(o.c.name)}<div class="bar"><i style="width:${Math.round(o.t/top*100)}%"></i></div></div><div style="text-align:right"><div class="amt">${fmt(o.t)}</div><div class="small muted">${to?Math.round(o.t/to*100):0}%</div></div></div>`).join(''):'<div class="empty">Nothing spent in '+y+' yet.</div>'}</div>
+   <div class="card"><h2>Where it went</h2>${catTotals.length?catTotals.map(o=>`<div class="line"><span class="em">${esc(o.c.emoji||'•')}</span><div class="name">${esc(o.c.name)}<div class="bar"><i class="${o.c.group}" style="width:${Math.round(o.t/top*100)}%"></i></div></div><div style="text-align:right"><div class="amt">${fmt(o.t)}</div><div class="small muted">${to?Math.round(o.t/to*100):0}%</div></div></div>`).join(''):'<div class="empty">Nothing spent in '+y+' yet.</div>'}</div>
    <div class="card"><h2>Your ${y} money reset</h2><p class="small muted" style="margin:0 0 6px">A calm checklist for the start of the year. Do one a day.</p>
     ${RESET(y).map((t,i)=>`<label class="check ${R[i]?'done':''}"><input type="checkbox" ${R[i]?'checked':''} data-c="reset" data-i="${i}"><span>${esc(t)}</span></label>`).join('')}
     <p class="small muted">${Object.values(R).filter(Boolean).length} of ${RESET(y).length} done</p></div>
